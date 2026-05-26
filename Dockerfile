@@ -1,0 +1,19 @@
+FROM node:20-alpine
+
+WORKDIR /app
+
+COPY package*.json ./
+
+RUN npm ci --only=production
+
+COPY . .
+
+EXPOSE 5000
+
+ENV NODE_ENV=production
+ENV PORT=5000
+
+# SQLite needs db directory to write to
+RUN mkdir -p backend/db
+
+CMD ["npm", "start"]

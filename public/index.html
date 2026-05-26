@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FREAS — Facility Management Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+</head>
+<body>
+
+  <!-- Verification Warning Banner -->
+  <div class="alert-banner" id="verification-banner" style="display: none;">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="width:16px;height:16px;margin-top:2px"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    <div>
+      <strong>Account Verification Pending:</strong> Your account is currently under review by a GBMO administrator. You have read-only access and cannot save changes, create bookings, or block facilities.
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="brand">FREAS</div>
+      <div class="brand-sub">Facility Management</div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Management</div>
+      <button class="nav-item active" id="nav-facilities" onclick="showView('facilities')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg>
+        Facilities
+        <span class="nav-badge" id="nav-fac-count">0</span>
+      </button>
+      <button class="nav-item" id="nav-users" onclick="showView('users')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        User Management
+        <span class="nav-badge" id="nav-user-count">0</span>
+      </button>
+      <button class="nav-item" id="nav-blocking" onclick="showView('blocking')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+        Date Blocking
+        <span class="nav-badge" id="nav-block-count" style="background:#9A6010">0</span>
+      </button>
+    </div>
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="user-avatar" id="current-user-avatar">AD</div>
+        <div class="user-info">
+          <div class="user-name" id="current-user-name">Admin User</div>
+          <div class="user-role" id="current-user-role">GBMO Administrator</div>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-sm btn-logout" onclick="handleLogout()" style="width: 100%; margin-top: 10px; justify-content: center;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Sign Out
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="topbar-title">Facilities</div>
+      <div class="topbar-actions">
+        <button class="btn btn-primary" id="top-add-btn" onclick="triggerAdd()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Facility
+        </button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ══ FACILITIES VIEW ══ -->
+      <div class="view active" id="view-facilities">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <div class="page-title">Facility Directory</div>
+            <div class="page-desc">Manage all campus facilities, venues, and spaces</div>
+          </div>
+        </div>
+        <div class="stats-grid" id="fac-stats">
+          <div class="stat-card"><div class="stat-label">Total Facilities</div><div class="stat-value text-red" id="stat-total">0</div><div class="stat-sub">registered venues</div></div>
+          <div class="stat-card"><div class="stat-label">Halls</div><div class="stat-value" style="color:var(--blue)" id="stat-halls">0</div><div class="stat-sub">large event spaces</div></div>
+          <div class="stat-card"><div class="stat-label">Rooms</div><div class="stat-value" style="color:var(--green)" id="stat-rooms">0</div><div class="stat-sub">meeting &amp; class rooms</div></div>
+          <div class="stat-card"><div class="stat-label">Other</div><div class="stat-value" style="color:var(--text-3)" id="stat-other">0</div><div class="stat-sub">fields, courts, labs</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+                All Facilities
+              </div>
+            </div>
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input class="form-input" id="fac-search" placeholder="Search facilities…" oninput="renderFacilities()" style="width:220px" />
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="facilities-grid" id="facilities-grid">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ USERS VIEW ══ -->
+      <div class="view" id="view-users">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <div class="page-title">User Management</div>
+            <div class="page-desc" id="user-count-desc">Manage accounts and access levels</div>
+          </div>
+        </div>
+        <div class="cat-grid" id="cat-grid"></div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-label">Total Users</div><div class="stat-value text-red" id="stat-users">0</div></div>
+          <div class="stat-card"><div class="stat-label">Admins</div><div class="stat-value" style="color:var(--purple)" id="stat-admins">0</div></div>
+          <div class="stat-card"><div class="stat-label">Staff</div><div class="stat-value" style="color:var(--orange)" id="stat-staff">0</div></div>
+          <div class="stat-card"><div class="stat-label">Students</div><div class="stat-value" style="color:var(--green)" id="stat-students">0</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                Registered Directory
+              </div>
+              <div class="card-desc">Comprehensive database of registered accounts</div>
+            </div>
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input class="form-input" id="user-search" placeholder="Search users…" oninput="renderUsers()" style="width:220px" />
+            </div>
+          </div>
+          <div class="card-body" id="users-list"></div>
+        </div>
+      </div>
+
+      <!-- ══ BLOCKING VIEW ══ -->
+      <div class="view" id="view-blocking">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <div class="page-title">Facility Date Blocking</div>
+            <div class="page-desc">Block dates for maintenance, holidays, or special closures</div>
+          </div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-label">Active Blocks</div><div class="stat-value text-red" id="stat-active-blocks">0</div><div class="stat-sub">currently in effect</div></div>
+          <div class="stat-card"><div class="stat-label">Expired Blocks</div><div class="stat-value" style="color:var(--text-3)" id="stat-expired-blocks">0</div><div class="stat-sub">past closures</div></div>
+          <div class="stat-card"><div class="stat-label">Facilities</div><div class="stat-value" style="color:var(--blue)" id="stat-fac-count2">0</div><div class="stat-sub">registered spaces</div></div>
+        </div>
+        <div class="card mb-6">
+          <div class="card-header">
+            <div>
+              <div class="card-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+                Active Blocks
+              </div>
+              <div class="card-desc">Currently blocked facility dates</div>
+            </div>
+          </div>
+          <div class="card-body" id="active-blocks-list">
+            <div class="empty-state">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+              <p>No active blocks — all facilities available</p>
+            </div>
+          </div>
+        </div>
+        <div class="card" id="expired-card" style="display:none">
+          <div class="card-header">
+            <div class="card-title" style="color:var(--text-3)">Past Blocks</div>
+          </div>
+          <div class="card-body" id="expired-blocks-list"></div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ══ MODALS ══ -->
+
+  <!-- Add/Edit Facility -->
+  <div class="modal-overlay" id="modal-facility">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="fac-modal-title">Add Facility</div>
+          <div class="modal-desc">Register a new campus space</div>
+        </div>
+        <button class="btn-close" onclick="closeModal('modal-facility')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="fac-edit-id" />
+        <div class="form-group">
+          <label class="form-label">Facility Name *</label>
+          <input class="form-input" id="fac-name" placeholder="e.g. Main Auditorium" />
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Type *</label>
+            <select class="form-select" id="fac-type">
+              <option value="">Select type…</option>
+              <option value="hall">Hall / Auditorium</option>
+              <option value="room">Room / Classroom</option>
+              <option value="field">Field / Outdoor</option>
+              <option value="court">Court / Gym</option>
+              <option value="lab">Laboratory</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Capacity *</label>
+            <input class="form-input" type="number" id="fac-capacity" placeholder="e.g. 500" min="1" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal('modal-facility')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveFacility()">Save Facility</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit User -->
+  <div class="modal-overlay" id="modal-user">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="user-modal-title">Add User</div>
+          <div class="modal-desc">Fill in the user's information below</div>
+        </div>
+        <button class="btn-close" onclick="closeModal('modal-user')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="user-edit-id" />
+        <div class="form-grid">
+          <div class="form-group col-span-2">
+            <label class="form-label">Full Name *</label>
+            <input class="form-input" id="user-name" placeholder="e.g. Maria Santos" />
+          </div>
+          <div class="form-group col-span-2">
+            <label class="form-label">Email *</label>
+            <input class="form-input" type="email" id="user-email" placeholder="user@school.edu" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Role *</label>
+            <select class="form-select" id="user-role" onchange="updateSubtype()">
+              <option value="student">Student</option>
+              <option value="faculty">Faculty</option>
+              <option value="staff">Staff</option>
+              <option value="admin">Admin</option>
+              <option value="guest">Guest</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Department</label>
+            <input class="form-input" id="user-dept" placeholder="e.g. Engineering" />
+          </div>
+          <div class="form-group col-span-2" id="subtype-group">
+            <label class="form-label">Subtype / Position</label>
+            <select class="form-select" id="user-subtype"></select>
+          </div>
+          <div class="form-group col-span-2" id="id-group">
+            <label class="form-label">Student ID</label>
+            <input class="form-input" id="user-idnum" placeholder="e.g. 24-12345" />
+          </div>
+          <div class="form-group col-span-2">
+            <label class="form-label" id="pwd-label">Password *</label>
+            <input class="form-input" type="password" id="user-pwd" placeholder="At least 6 characters" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal('modal-user')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveUser()">Save User</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Block Dates -->
+  <div class="modal-overlay" id="modal-block">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">Block Facility Dates</div>
+          <div class="modal-desc">Set a date range when a facility will be unavailable</div>
+        </div>
+        <button class="btn-close" onclick="closeModal('modal-block')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Facilities * (select one or more)</label>
+          <div class="checkbox-list" id="block-fac-list"></div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Start Date *</label>
+            <input class="form-input" type="date" id="block-start" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">End Date *</label>
+            <input class="form-input" type="date" id="block-end" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Reason *</label>
+          <textarea class="form-textarea" id="block-reason" placeholder="e.g. Scheduled maintenance, Holiday closure…"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal('modal-block')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveBlock()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:14px;height:14px"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+          Block Dates
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Category filter modal -->
+  <div class="modal-overlay" id="modal-cat">
+    <div class="modal" style="max-width:680px">
+      <div class="modal-header">
+        <div class="modal-title" id="cat-modal-title">Users</div>
+        <button class="btn-close" onclick="closeModal('modal-cat')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="search-box mb-4">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input class="form-input" id="cat-search" placeholder="Search…" oninput="renderCatUsers()" />
+        </div>
+        <div id="cat-users-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal('modal-cat')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete confirm modal -->
+  <div class="modal-overlay" id="modal-delete">
+    <div class="modal" style="max-width:400px">
+      <div class="modal-header">
+        <div class="modal-title" style="color:#B91C1C" id="delete-title">Delete</div>
+      </div>
+      <div class="modal-body">
+        <p id="delete-desc" style="font-size:14px; color:var(--text-2); line-height:1.6"></p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal('modal-delete')">Cancel</button>
+        <button class="btn btn-primary" style="background:#B91C1C" id="delete-confirm-btn">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toasts"></div>
+
+  <!-- JS INTEGRATIONS -->
+  <script src="js/api.js" type="module"></script>
+  <script src="js/facilities.js" type="module"></script>
+  <script src="js/users.js" type="module"></script>
+  <script src="js/blocking.js" type="module"></script>
+
+  <!-- Application Shell Orchestration -->
+  <script type="module">
+    import { apiRequest } from './js/api.js';
+    import { renderFacilities } from './js/facilities.js';
+    import { renderUsers } from './js/users.js';
+    import { renderBlocking } from './js/blocking.js';
+
+    // Core application state
+    window.state = {
+      facilities: [],
+      users: [],
+      blocks: [],
+      currentView: 'facilities',
+      catFilter: null,
+      currentUser: null
+    };
+
+    // DOM loader and session check
+    document.addEventListener('DOMContentLoaded', async () => {
+      const token = localStorage.getItem('token');
+      const userStr = localStorage.getItem('user');
+
+      if (!token || !userStr) {
+        window.location.href = '/login.html';
+        return;
+      }
+
+      // Restore user details
+      state.currentUser = JSON.parse(userStr);
+      setupUserChip();
+
+      // Show/Hide views based on Roles
+      toggleRolePermissions();
+
+      // Load remote data
+      await loadAllData();
+
+      // Initialize
+      showView('facilities');
+    });
+
+    function setupUserChip() {
+      const user = state.currentUser;
+      const initials = user.name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+      
+      document.getElementById('current-user-avatar').textContent = initials;
+      document.getElementById('current-user-name').textContent = user.name;
+      
+      const roleLabel = {
+        admin: 'GBMO Administrator',
+        staff: 'Venue Operations Staff',
+        faculty: 'Faculty Member',
+        student: 'Student Member',
+        guest: 'External Client'
+      }[user.role] || user.role;
+      
+      document.getElementById('current-user-role').textContent = roleLabel;
+
+      // Verification banner for unverified students/guests
+      const banner = document.getElementById('verification-banner');
+      if (!user.isVerified) {
+        banner.style.display = 'flex';
+      } else {
+        banner.style.display = 'none';
+      }
+    }
+
+    function toggleRolePermissions() {
+      const role = state.currentUser.role;
+      
+      // Admin gets full tabs. Others might see restricted buttons
+      const usersNav = document.getElementById('nav-users');
+      if (role !== 'admin') {
+        // Restrict User management view to Admin only
+        usersNav.style.display = 'none';
+      }
+    }
+
+    // Refresh everything from API
+    window.loadAllData = async () => {
+      try {
+        const [facs, blocks] = await Promise.all([
+          apiRequest('/facilities'),
+          apiRequest('/blocks')
+        ]);
+        
+        state.facilities = facs || [];
+        state.blocks = blocks || [];
+
+        if (state.currentUser.role === 'admin') {
+          const users = await apiRequest('/users');
+          state.users = users || [];
+        }
+
+        renderAll();
+      } catch (err) {
+        console.error('Failed to load database datasets:', err);
+      }
+    };
+
+    window.renderAll = () => {
+      renderFacilities();
+      renderBlocking();
+      if (state.currentUser.role === 'admin') {
+        renderUsers();
+      }
+    };
+
+    // View Routing Orchestrator
+    window.showView = (v) => {
+      state.currentView = v;
+      
+      // Toggle Views
+      document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+      document.getElementById('view-' + v).classList.add('active');
+      
+      // Toggle Nav Active State
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      document.getElementById('nav-' + v).classList.add('active');
+
+      // Update Header Titles and Action Triggers
+      const titles = { facilities: 'Facilities', users: 'User Management', blocking: 'Date Blocking' };
+      const btnLabels = { facilities: 'Add Facility', users: 'Add User', blocking: 'Block Dates' };
+      
+      document.getElementById('topbar-title').textContent = titles[v];
+      
+      const btn = document.getElementById('top-add-btn');
+      
+      // Hide Action Buttons if they don't have permissions or is unverified
+      const canWrite = state.currentUser.isVerified && ['admin', 'staff'].includes(state.currentUser.role);
+      
+      // Only Admin can add users
+      const hasActionAccess = v === 'users' 
+        ? state.currentUser.role === 'admin' 
+        : canWrite;
+
+      if (hasActionAccess) {
+        btn.style.display = 'inline-flex';
+        btn.innerHTML = `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="width:14px;height:14px">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          ${btnLabels[v]}
+        `;
+      } else {
+        btn.style.display = 'none';
+      }
+
+      renderAll();
+    };
+
+    window.triggerAdd = () => {
+      const v = state.currentView;
+      if (v === 'facilities') window.openAddFacility();
+      else if (v === 'users') window.openAddUser();
+      else if (v === 'blocking') window.openAddBlock();
+    };
+
+    window.handleLogout = () => {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      toast('Signing out...', 'success');
+      setTimeout(() => {
+        window.location.href = '/login.html';
+      }, 800);
+    };
+
+    // Close overlays on click
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+      overlay.addEventListener('click', e => { 
+        if (e.target === overlay) window.closeModal(overlay.id); 
+      });
+    });
+
+    // Share state globally for modules
+    window.closeModal = (id) => { document.getElementById(id).classList.remove('open'); };
+    window.openModal = (id) => { document.getElementById(id).classList.add('open'); };
+  </script>
+</body>
+</html>

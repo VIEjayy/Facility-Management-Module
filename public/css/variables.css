@@ -1,0 +1,90 @@
+/* ── Design System Variables & Base Tokens ── */
+
+:root {
+  /* Harmonious Color Palette */
+  --red: #C41E3A;
+  --red-dark: #A01830;
+  --red-light: #FBEAED;
+  --red-muted: #E8A0AD;
+  
+  --bg: #F7F5F2;
+  --surface: #FFFFFF;
+  --surface2: #F2F0ED;
+  --border: #E5E2DC;
+  --border-strong: #D0CDC6;
+  
+  --text: #1A1714;
+  --text-2: #5C564E;
+  --text-3: #9B938A;
+  
+  --green: #2A7A50;
+  --green-bg: #EAF5EF;
+  --amber: #9A6010;
+  --amber-bg: #FDF3E3;
+  --purple: #5B3FA8;
+  --purple-bg: #F0ECF9;
+  --blue: #1A5FAD;
+  --blue-bg: #E8F1FB;
+  --orange: #B8520A;
+  --orange-bg: #FEF0E6;
+  --gray: #585450;
+  --gray-bg: #F0EDEA;
+
+  /* Glassmorphism Styles */
+  --glass-bg: rgba(255, 255, 255, 0.75);
+  --glass-border: rgba(255, 255, 255, 0.4);
+  --glass-shadow: 0 8px 32px 0 rgba(26, 23, 20, 0.08);
+
+  /* Radius & Spacing */
+  --r: 12px;
+  --r-sm: 8px;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 4px 12px rgba(0, 0, 0, 0.03);
+  --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 16px -8px rgba(0, 0, 0, 0.05);
+
+  /* Typography */
+  --font: 'DM Sans', sans-serif;
+  --font-display: 'Syne', sans-serif;
+
+  /* Sidebar/Topbar Dimensions */
+  --sidebar: 260px;
+  --header: 64px;
+}
+
+/* Base Body Styles */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Global Keyframe Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideIn {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.02); }
+  100% { transform: scale(1); }
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
